@@ -140,17 +140,14 @@
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const videos = document.querySelectorAll('.fleet-video');
+    const played = new WeakSet();
     const playback = new IntersectionObserver((entries) => {
         for (const { target, isIntersecting } of entries) {
             if (!isIntersecting) {
                 target.pause();
-                continue;
-            }
-            const source = target.querySelector('source');
-            if (!source.hasAttribute('src')) {
-                source.src = source.dataset.src;
-                target.load();
-                if (!reducedMotion.matches) target.play().catch(() => {});
+            } else if (!played.has(target) && !reducedMotion.matches) {
+                played.add(target);
+                target.play().catch(() => {});
             }
         }
     }, { threshold: 0.4 });
